@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#e9e2d4" />
+  <meta name="description" content="Wander — a garden and a sky. Move through a sunlit garden, then light a night sky by hand." />
+  <link rel="icon" type="image/svg+xml" href="./icons.svg" />
+  <link rel="stylesheet" href="./style.css" />
+  <title>Wander — A Garden, A Sky</title>
+</head>
+<body>
+  <div id="app">
+    <!-- Stage: illustration canvas + texture layers -->
+    <canvas id="scene-canvas" aria-label="Illustrated journey scene"></canvas>
+    <div id="grain" aria-hidden="true"></div>
+    <div id="vignette" aria-hidden="true"></div>
+
+    <!-- Opening card: the garden scene -->
+    <div id="intro" class="overlay">
+      <div class="intro-card">
+        <div class="intro-rule">
+          <span class="mark">W<span>.</span></span>
+          <span class="eyebrow" data-i18n="gardenIntroEyebrow">Garden theatre · Interactive study 01</span>
+        </div>
+        <div class="intro-grid">
+          <div class="intro-main">
+            <h1>Wander<span class="period">.</span></h1>
+            <p class="intro-lead" data-i18n="gardenIntroLead">A garden, a shower, then a sky — all drawn by movement.</p>
+            <p class="intro-copy" data-i18n="gardenIntroCopy">
+              A camper van rolls in and parks on a sunlit meadow. Three acts, each with its own sense.
+              Act 1 is all HAND: pinch the bubble and a garden grows, open your palm, wave to call the
+              cloud, keep the beat. Act 2 is all BODY — seated shoulder-and-wrist motions: push forward
+              to raise the wind, press down to call the rain, cross your arms for thunder, raise one arm
+              for lightning, lift both arms to clear the sky into a rainbow. Act 3 is all FACE + GAZE:
+              blink to wake stars, smile to paint a trail with your eyes, raise your brows to call the
+              moon, pucker to gather fireflies until the whole night sky is yours.
+            </p>
+            <div class="act-preview" aria-label="Three acts preview">
+              <div class="act-card act-day">
+                <svg viewBox="0 0 120 68" aria-hidden="true">
+                  <defs><linearGradient id="skyD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3ef"/><stop offset="1" stop-color="#eaf4dc"/></linearGradient></defs>
+                  <rect width="120" height="68" fill="url(#skyD)"/>
+                  <circle cx="94" cy="17" r="9" fill="#f6cf5b"/>
+                  <g fill="#fff" opacity=".85"><ellipse cx="28" cy="18" rx="15" ry="6"/><ellipse cx="40" cy="16" rx="11" ry="5"/></g>
+                  <rect y="50" width="120" height="18" fill="#8fc07a"/>
+                  <path d="M0 50 q30 -6 60 0 t60 0" fill="#a7d18f"/>
+                  <g transform="translate(40 36)"><rect x="0" y="6" width="30" height="14" rx="3" fill="#f4efe2"/><rect x="3" y="9" width="9" height="6" rx="1" fill="#8fc3d1"/><rect x="15" y="9" width="9" height="6" rx="1" fill="#8fc3d1"/><circle cx="8" cy="21" r="3" fill="#3a4a52"/><circle cx="23" cy="21" r="3" fill="#3a4a52"/></g>
+                  <g fill="#e8745c"><circle cx="18" cy="57" r="2"/><circle cx="70" cy="60" r="2"/><circle cx="102" cy="56" r="2"/></g>
+                </svg>
+                <div class="act-cap"><span class="act-num">01</span><b data-i18n="act1Label">Sunlit garden</b><i data-i18n="act1Channel">Hand gestures</i></div>
+              </div>
+              <div class="act-card act-rain">
+                <svg viewBox="0 0 120 68" aria-hidden="true">
+                  <defs><linearGradient id="skyR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c6b86"/><stop offset="1" stop-color="#8fa0b4"/></linearGradient></defs>
+                  <rect width="120" height="68" fill="url(#skyR)"/>
+                  <g fill="#3c465e"><ellipse cx="38" cy="20" rx="24" ry="10"/><ellipse cx="70" cy="17" rx="28" ry="12"/><ellipse cx="96" cy="21" rx="18" ry="8"/></g>
+                  <g stroke="#dce9f5" stroke-width="1.4" opacity=".8"><path d="M20 34l-3 9M40 38l-3 9M60 33l-3 9M80 39l-3 9M100 34l-3 9M30 44l-3 8M70 46l-3 8M92 45l-3 8"/></g>
+                  <path d="M64 34l-7 12h6l-3 10 12-15h-7l5-7z" fill="#f7e06a" opacity=".95"/>
+                  <rect y="56" width="120" height="12" fill="#5f7f6b"/>
+                  <g fill="none" stroke="#bcd4e6" stroke-width="1.2" opacity=".7"><ellipse cx="30" cy="60" rx="8" ry="2.5"/><ellipse cx="82" cy="63" rx="10" ry="3"/></g>
+                </svg>
+                <div class="act-cap"><span class="act-num">02</span><b data-i18n="act2Label">Passing shower</b><i data-i18n="act2Channel">Body motion</i></div>
+              </div>
+              <div class="act-card act-night">
+                <svg viewBox="0 0 120 68" aria-hidden="true">
+                  <defs><linearGradient id="skyN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101a34"/><stop offset="1" stop-color="#2c3a63"/></linearGradient></defs>
+                  <rect width="120" height="68" fill="url(#skyN)"/>
+                  <g fill="#fff"><circle cx="16" cy="14" r="1.1"/><circle cx="34" cy="9" r=".9"/><circle cx="52" cy="18" r="1.2"/><circle cx="70" cy="11" r=".8"/><circle cx="88" cy="20" r="1.1"/><circle cx="108" cy="12" r="1"/><circle cx="24" cy="28" r=".8"/><circle cx="46" cy="32" r="1"/><circle cx="100" cy="30" r=".9"/></g>
+                  <path d="M92 12a8 8 0 1 0 9 11 7 7 0 0 1-9-11z" fill="#f7f0c8"/>
+                  <g fill="none" stroke="#cfe0ff" stroke-width=".6" opacity=".7"><path d="M20 22l4-4M20 18v8M16 22h8"/></g>
+                  <path d="M0 60 q30 -8 60 0 t60 0 v8 H0z" fill="#0d1428"/>
+                  <g fill="#c8f07a"><circle cx="30" cy="52" r="1.4"/><circle cx="58" cy="57" r="1.2"/><circle cx="84" cy="50" r="1.5"/><circle cx="104" cy="56" r="1.1"/></g>
+                </svg>
+                <div class="act-cap"><span class="act-num">03</span><b data-i18n="act3Label">Starry night</b><i data-i18n="act3Channel">Face + gaze</i></div>
+              </div>
+            </div>
+            <button id="enter-btn" type="button">
+              <span data-i18n="gardenEnter">Enter the garden</span><span class="arrow" aria-hidden="true">→</span>
+            </button>
+            <p class="intro-foot" data-i18n="introFoot">Camera optional · Mouse always works · Sound recommended</p>
+          </div>
+          <div class="intro-side">
+            <p class="side-title" data-i18n="gardenChannelTitle">Three acts · thirteen gestures</p>
+            <div class="side-row"><i class="ch-dot hand"></i><b data-i18n="gardenCh1">01 · Pinch the bubble</b><span data-i18n="gardenChDesc1">Thumb + finger pinch — petals, light and flowers burst out</span></div>
+            <div class="side-row"><i class="ch-dot hand"></i><b data-i18n="gardenCh2">02 · Open your palm</b><span data-i18n="gardenChDesc2">Open hand — flowers bloom across the grass</span></div>
+            <div class="side-row"><i class="ch-dot hand"></i><b data-i18n="gardenCh3">03 · Wave to call the cloud</b><span data-i18n="gardenChDesc3">Wave your hand — the cloud follows</span></div>
+            <div class="side-row"><i class="ch-dot hand"></i><b data-i18n="gardenCh4">04 · Move to the beat</b><span data-i18n="gardenChDesc4">Gesture to the music — flowers bounce, light twinkles</span></div>
+            <p class="side-sub" data-i18n="rainChannelTitle">Then, a storm you conduct</p>
+            <div class="side-row"><i class="ch-dot body"></i><b data-i18n="rainCh1">01 · Spread arms wide · raise the wind</b><span data-i18n="rainChDesc1">Stretch both arms out to the sides — a gust sweeps the clouds and grass</span></div>
+            <div class="side-row"><i class="ch-dot body"></i><b data-i18n="rainCh2">02 · Press down · call the rain</b><span data-i18n="rainChDesc2">Press both hands down in front of you — the clouds open and rain falls</span></div>
+            <div class="side-row"><i class="ch-dot body"></i><b data-i18n="rainCh3">03 · Clap your hands · thunder</b><span data-i18n="rainChDesc3">Bring both hands together in front of your chest — thunder rolls and the sky trembles</span></div>
+            <div class="side-row"><i class="ch-dot body"></i><b data-i18n="rainCh4">04 · One arm up · lightning</b><span data-i18n="rainChDesc4">Raise one arm high and keep the other low — a bolt of lightning splits the sky</span></div>
+            <div class="side-row"><i class="ch-dot body"></i><b data-i18n="rainCh5">05 · Arms up · clear the sky</b><span data-i18n="rainChDesc5">Raise both arms high — the storm breaks and a rainbow rises</span></div>
+            <p class="side-sub" data-i18n="nightChannelTitle">And at last, under the stars</p>
+            <div class="side-row"><i class="ch-dot gaze"></i><b data-i18n="nightCh1">01 · Blink · light up the stars</b><span data-i18n="nightChDesc1">Look at a dim star and blink — it wakes and glows</span></div>
+            <div class="side-row"><i class="ch-dot face"></i><b data-i18n="nightCh2">02 · Smile · draw a star trail</b><span data-i18n="nightChDesc2">Smile and move your eyes — starlight follows your gaze</span></div>
+            <div class="side-row"><i class="ch-dot face"></i><b data-i18n="nightCh3">03 · Raise brows · call the moon</b><span data-i18n="nightChDesc3">Raise both eyebrows — the moon rises slowly</span></div>
+            <div class="side-row"><i class="ch-dot face"></i><b data-i18n="nightCh4">04 · Pucker · gather fireflies</b><span data-i18n="nightChDesc4">Pucker your lips — fireflies gather where you look</span></div>
+            <p class="side-note" data-i18n="gardenSideNote">Enter the garden to begin. The hero bubble is the main interaction — pop it and watch the garden spread.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Title -->
+    <header id="brand">
+      <p class="eyebrow" data-i18n="brandEyebrow">Gesture atlas / 01</p>
+      <h2>Wander<span class="period">.</span></h2>
+      <p class="brand-sub" data-i18n="brandSub">Move gently. The world follows.</p>
+    </header>
+
+    <!-- Controls: language, sound, sky, restart -->
+    <nav id="controls" aria-label="Experience controls">
+      <button id="lang-toggle" class="lang" type="button" aria-label="Switch language">中文</button>
+      <button id="audio-toggle" type="button" aria-label="Toggle sound">Sound off</button>
+      <button id="reset-btn" type="button" aria-label="Restart experience" data-i18n="restartBtn">Restart</button>
+    </nav>
+
+    <!-- Bubble message -->
+    <div id="bubble-message" role="status" aria-live="polite">
+      <div id="message-index">01 / 04</div>
+      <div id="message-title"></div>
+      <div id="message-description"></div>
+    </div>
+
+    <!-- Signal monitor with live landmark mirror -->
+    <aside id="hud" aria-label="Signal monitor">
+      <div class="hud-head">
+        <span class="eyebrow" data-i18n="signalMonitor">Signal monitor</span>
+        <span id="hud-source">Initializing…</span>
+      </div>
+      <div class="hud-mirror">
+        <canvas id="mirror" width="160" height="104" aria-label="Body landmark mirror"></canvas>
+        <span class="mirror-label" data-i18n="mirrorLabel">Landmark mirror</span>
+      </div>
+      <div class="hud-row"><i id="dot-hand" class="dot hand"></i><b data-i18n="lblHand">Hand</b><i class="meter"><i id="meter-hand"></i></i><span id="status-hand">Idle</span></div>
+      <div class="hud-row"><i id="dot-body" class="dot body"></i><b data-i18n="lblBody">Body</b><i class="meter"><i id="meter-body"></i></i><span id="status-body">Idle</span></div>
+      <div class="hud-row"><i id="dot-eye" class="dot gaze"></i><b data-i18n="lblGaze">Gaze</b><i class="meter"><i id="meter-gaze"></i></i><span id="status-eye">Idle</span></div>
+      <div class="hud-row"><i id="dot-face" class="dot face"></i><b data-i18n="lblFace">Face</b><i class="meter"><i id="meter-face"></i></i><span id="status-face">Idle</span></div>
+      <div class="hud-row scene-row"><i id="dot-scene" class="dot scene active"></i><b data-i18n="lblSky">Sky</b><i class="meter"><i id="meter-scene"></i></i><span id="status-scene">Manual · Clear day</span></div>
+      <div id="hud-hint" data-i18n="hudHint">No camera? The mouse works too.</div>
+    </aside>
+
+    <!-- Four interactions: the garden grows one step at a time -->
+    <div id="garden" class="hidden">
+      <div class="garden-meta">
+        <span class="garden-eyebrow" data-i18n="gardenEyebrow">A garden grows with you</span>
+        <span class="garden-index"><b id="garden-step">01</b><i>/</i><span id="garden-total">04</span></span>
+      </div>
+      <div id="garden-title" class="garden-title">Pinch the bubble</div>
+      <div id="garden-hint" class="garden-hint">Move the pinch point onto the bubble, then close thumb + finger</div>
+      <div id="garden-moves" class="garden-moves">
+        <div class="garden-move" data-step="0" data-key="popPinch"><i></i><b>01</b><span>Pinch</span></div>
+        <div class="garden-move" data-step="1" data-key="palm"><i></i><b>02</b><span>Palm</span></div>
+        <div class="garden-move" data-step="2" data-key="swipe"><i></i><b>03</b><span>Wave</span></div>
+        <div class="garden-move" data-step="3" data-key="peace"><i></i><b>04</b><span>Beat</span></div>
+      </div>
+      <i id="garden-bar"></i>
+    </div>
+
+    <!-- Move atlas -->
+    <section id="deck" aria-label="Move atlas">
+      <div class="deck-head">
+        <span class="eyebrow" data-i18n="deckTitle">Move atlas</span>
+        <span class="deck-sub" data-i18n="deckSub">A move for every part of you</span>
+      </div>
+      <div id="deck-body"></div>
+    </section>
+
+    <!-- Journey progress -->
+    <div id="progress">
+      <div class="progress-head"><span class="eyebrow" data-i18n="journey">Journey</span><span id="progress-count">00 / 12</span></div>
+      <div id="progress-dots"></div>
+    </div>
+
+    <!-- Closing card -->
+    <div id="outro" class="overlay hidden">
+      <div class="outro-card">
+        <p class="eyebrow" data-i18n="outroEyebrow">Atlas complete</p>
+        <h2 data-i18n="outroTitle">See you on the road.</h2>
+        <p data-i18n="outroCopy">You moved, and the landscape answered. Come back whenever you want the sky.</p>
+        <button id="replay-btn" type="button"><span data-i18n="replay">Travel again</span> <span class="arrow" aria-hidden="true">→</span></button>
+      </div>
+    </div>
+  </div>
+
+  <noscript>
+    <p style="font-family: system-ui, sans-serif; padding: 2rem; color: #333;">
+      Wander is an interactive gesture garden and needs JavaScript enabled.
+    </p>
+  </noscript>
+  <script type="module" src="./main-2d.js"></script>
+</body>
+</html>
