@@ -1,7 +1,6 @@
-
 import {
   FilesetResolver,
-  HandLandmarker
+  GestureRecognizer
 } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs';
 console.log('2D 主程序已经开始运行！');
 const canvas = document.getElementById('scene-canvas');
@@ -19,16 +18,24 @@ async function initHandTracking() {
       'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
     );
 console.log('WASM 加载成功，开始加载手部识别模型...');
-console.log('寮€濮嬪垱寤?HandLandmarker...');
-    handLandmarker = await HandLandmarker.createFromOptions(vision, {
-      baseOptions: {
-        modelAssetPath:
-          'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'
-      },
-      runningMode: 'VIDEO',
-      numHands: 1
-    });
+console.log('开始创建 GestureRecognizer...');
 
+handLandmarker = await GestureRecognizer.createFromOptions(vision, {
+  baseOptions: {
+    modelAssetPath:
+      'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task'
+  },
+  runningMode: 'VIDEO',
+  numHands: 1,
+  minHandDetectionConfidence: 0.5,
+  minHandPresenceConfidence: 0.5,
+  minTrackingConfidence: 0.5,
+  cannedGesturesClassifierOptions: {
+    scoreThreshold: 0.5
+  }
+});
+
+console.log('MediaPipe 官方手势识别引擎初始化成功！');
     console.log('MediaPipe 手势识别引擎初始化成功！');
 
   } catch (error) {
@@ -81,9 +88,18 @@ async function startCamera() {
 }
 startCamera();
 
+
 // ==============================
 // 手势识别函数
 // ==============================
+
+// 根据手掌大小动态调整识别阈值
+function getPalmScale(landmarks) {
+  return Math.hypot(
+    landmarks[0].x - landmarks[9].x,
+    landmarks[0].y - landmarks[9].y
+  );
+}
 
 // 判断食指是否伸直
 function isIndexFingerExtended(landmarks) {
@@ -101,12 +117,24 @@ function isIndexFingerExtended(landmarks) {
     pip.y - mcp.y
   );
 
-  return tipDistance > pipDistance * 1.05;
+  return tipDistance > pipDistance * 1.0;
 }
+
+// 判断指定手指是否弯曲
+function isFingerCurled(landmarks, tipIndex, baseIndex) {
+  const tip = landmarks[tipIndex];
+  const base = landmarks[baseIndex];
+
+  const distance = Math.hypot(
+    tip.x - base.x,
+    tip.y - base.y
+  );
+
+  return distance < getPalmScale(landmarks) * 0.75;
+}
+
 // 判断是否为完整握拳
 function isFistGesture(landmarks) {
-
-  // 食指伸直时，不允许判定为握拳
   if (isIndexFingerExtended(landmarks)) {
     return false;
   }
@@ -118,20 +146,13 @@ function isFistGesture(landmarks) {
     [20, 17]
   ];
 
-  return fingerPairs.every(([tipIndex, baseIndex]) => {
-    const tip = landmarks[tipIndex];
-    const base = landmarks[baseIndex];
-
-    return Math.hypot(
-      tip.x - base.x,
-      tip.y - base.y
-    ) < 0.16;
-  });
+  return fingerPairs.every(([tipIndex, baseIndex]) =>
+    isFingerCurled(landmarks, tipIndex, baseIndex)
+  );
 }
 
 // 判断是否为食指指向手势
 function isPointingGesture(landmarks) {
-
   if (!isIndexFingerExtended(landmarks)) {
     return false;
   }
@@ -142,16 +163,11 @@ function isPointingGesture(landmarks) {
     [20, 17]
   ];
 
-  return otherFingers.every(([tipIndex, baseIndex]) => {
-    const tip = landmarks[tipIndex];
-    const base = landmarks[baseIndex];
-
-    return Math.hypot(
-      tip.x - base.x,
-      tip.y - base.y
-    ) < 0.16;
-  });
+  return otherFingers.every(([tipIndex, baseIndex]) =>
+    isFingerCurled(landmarks, tipIndex, baseIndex)
+  );
 }
+
 
 // 根据食指位置寻找目标泡泡
 function findPointedBubble(landmarks) {
@@ -211,23 +227,40 @@ function detectHands() {
 
     lastVideoTime = handVideo.currentTime;
 
-    const results = handLandmarker.detectForVideo(
-      handVideo,
-      performance.now()
-    );
+    const results = handLandmarker.recognizeForVideo(
+  handVideo,
+  performance.now()
+);
 
     if (results.landmarks && results.landmarks.length > 0) {
 
-      const landmarks = results.landmarks[0];
+     console.log('当前检测到的手数量：', results.landmarks.length);
+
+results.landmarks.forEach((landmarks, index) => {
+  const gesture = results.gestures?.[index]?.[0];
+
+  console.log(
+    '第', index + 1, '只手：',
+    '手势：', gesture?.categoryName || 'None',
+    '置信度：', gesture?.score?.toFixed(2) || '0'
+  );
+});
+
+const landmarks = results.landmarks[0];
       // 获取食指指尖在 Canvas 中的位置
 handPointerX = (1 - landmarks[8].x) * width;
 handPointerY = landmarks[8].y * height;
 hasHandPointer = true;
 
-      // 识别当前手势
-      const pointingNow = isPointingGesture(landmarks);
-      const fistNow = isFistGesture(landmarks);
-      console.log('指向手势：', pointingNow, '握拳手势：', fistNow);
+ // 使用自定义几何规则识别手势
+const pointingNow = isPointingGesture(landmarks);
+const fistNow = isFistGesture(landmarks);
+
+console.log(
+  '自定义识别手势：',
+  '指向：', pointingNow,
+  '握拳：', fistNow
+);
 
       // 食指指向：记录目标泡泡
       if (pointingNow) {
